@@ -17,6 +17,7 @@ Env:
   TG_TOKEN, TG_CHAT_ID  bot token / comma-separated chat ids (empty = dry run)
   GROUP        default GPV3.1          REGION      default kyiv-region
   REMIND_MIN   default 60 (0 = off)    QUIET       default "23-7" (empty = never)
+  NAS_BADGE_URL  healthchecks.io JSON badge of the NAS: the reminder goes out only when it's "down"
   STALE_MIN    default 180             STATE_FILE  default state.json
   ICS_FILE     default outage.ics
   tests: SOURCE_FILE (local JSON), TEST_NOW (ISO datetime), NO_IMAGE, FORCE
@@ -40,6 +41,9 @@ REGION = os.environ.get("REGION", "kyiv-region")
 STATE_FILE = os.environ.get("STATE_FILE", "state.json")
 ICS_FILE = os.environ.get("ICS_FILE", "outage.ics")
 REMIND_MIN = int(os.environ.get("REMIND_MIN", "60") or 0)
+NAS_BADGE_URL = os.environ.get("NAS_BADGE_URL", "").strip()   # healthchecks.io badge (JSON) of the NAS check
+NAS_SENDS_MIN = 25       # fossibot-alerts warns 45 min before. Later than this, with the badge not "down"
+                         # (its grace can hide a NAS that has been off for some minutes), it has sent it
 QUIET = os.environ.get("QUIET", "23-7")
 DIGEST_HOUR = int(os.environ.get("DIGEST_HOUR", "7"))  # morning "Графік на сьогодні" (first run after it)
 TOLD_H = 3               # a schedule message this recent makes the morning digest a repeat
@@ -405,6 +409,18 @@ def key_minutes(key):
     day, t = key.split("@")
     d = dt.date.fromisoformat(day)
     return (d - dt.date(2000, 1, 1)).days * 1440 + int(t[:2]) * 60 + int(t[3:])
+
+
+def nas_silent():
+    """True if the reminder is ours: no badge configured, the NAS check is "down", or it can't be read
+    (two warnings are better than none)."""
+    if not NAS_BADGE_URL:
+        return True
+    try:
+        return json.loads(http_get(NAS_BADGE_URL))["status"] == "down"
+    except Exception as e:
+        print(f"::warning::NAS badge not read ({type(e).__name__}), reminding anyway")
+        return True
 
 
 def shifted_later(key, reminded):
@@ -783,7 +799,16 @@ def main():
 
         # 2) reminders
         if REMIND_MIN:
-            for key, text in reminders_due(days.get(today, ["on"] * 48), days.get(tomorrow), now, reminded):
+            due = reminders_due(days.get(today, ["on"] * 48), days.get(tomorrow), now, reminded)
+            silent = not due or nas_silent()
+            for key, text in due:
+                if not silent:
+                    lead = key_minutes(key) - key_minutes(f"{today.isoformat()}@{now:%H:%M}")
+                    if lead <= NAS_SENDS_MIN:
+                        reminded.add(key)      # the NAS has sent it: no second one if it goes off later
+                    continue
+                if NAS_BADGE_URL:
+                    text += "\n🖥 NAS не відповідає, тому запас батареї невідомий"
                 if send(text, now):
                     reminded.add(key)
                 else:

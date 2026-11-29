@@ -31,7 +31,10 @@ jobs:
           GROUP: GPV3.1
           REGION: kyiv-region
           FORCE: ${{ inputs.force }}
-          REMIND_MIN: "0"    # the pre-warning comes from fossibot-alerts on the NAS (it knows the battery)
+          # The pre-warning comes from fossibot-alerts on the NAS (it knows the battery). Ours is the
+          # fallback for a silent NAS: needs the NAS_BADGE_URL secret, without it the reminder is off.
+          NAS_BADGE_URL: ${{ secrets.NAS_BADGE_URL }}
+          REMIND_MIN: ${{ secrets.NAS_BADGE_URL != '' && '45' || '0' }}
         run: python3 notify.py
       - name: Save state
         if: always()

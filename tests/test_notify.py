@@ -210,6 +210,47 @@ class BotTest(unittest.TestCase):
         self.assertEqual(msgs, ["⏰ <b>О 09:30 вимкнуть світло</b> · через 50 хв\nДо 16:00 · 6½ год без світла"])
         self.assertEqual(self.run_bot("2026-11-16T08:55", {TODAY: BASE_TODAY}), [])
 
+    def nas(self, *replies):
+        """Badge configured; replies = status strings, or an exception."""
+        out = [r if isinstance(r, Exception) else json.dumps({"status": r, "total": 1}).encode() for r in replies]
+        return (mock.patch.object(notify, "NAS_BADGE_URL", "https://badge.example/x.json"),
+                mock.patch.object(notify, "REMIND_MIN", 45),
+                mock.patch.object(notify, "http_get", side_effect=out))
+
+    def remind_run(self, at, *replies):
+        a, b, c = self.nas(*replies)
+        with a, b, c as get:
+            msgs = self.run_bot(at, {TODAY: BASE_TODAY})
+        return msgs, get.call_count
+
+    def test_nas_up_no_reminder(self):
+        self.run_bot("2026-11-16T07:00", {TODAY: BASE_TODAY})
+        for at, status in (("08:46", "up"), ("08:52", "late"), ("09:07", "up"), ("09:22", "up")):
+            self.assertEqual(self.remind_run(f"2026-11-16T{at}", status)[0], [])
+
+    def test_nas_silent_reminds_once(self):
+        for status in ("down", OSError("x"), ValueError("x")):
+            self.tearDown()
+            self.setUp()
+            self.run_bot("2026-11-16T07:00", {TODAY: BASE_TODAY})
+            msg, = self.remind_run("2026-11-16T08:52", status)[0]
+            self.assertIn("О 09:30 вимкнуть світло", msg)
+            self.assertIn("NAS не відповідає", msg)
+            self.assertEqual(self.remind_run("2026-11-16T09:07", status)[0], [])
+
+    def test_nas_goes_off_before_it_warned(self):
+        self.run_bot("2026-11-16T07:00", {TODAY: BASE_TODAY})
+        self.assertEqual(self.remind_run("2026-11-16T08:46", "up")[0], [])      # 44 min: not its turn for sure yet
+        self.assertEqual(len(self.remind_run("2026-11-16T08:58", "down")[0]), 1)
+
+    def test_nas_goes_off_after_it_warned(self):
+        self.run_bot("2026-11-16T07:00", {TODAY: BASE_TODAY})
+        self.assertEqual(self.remind_run("2026-11-16T09:07", "up")[0], [])      # 23 min: sent
+        self.assertEqual(self.remind_run("2026-11-16T09:22", "down")[0], [])
+
+    def test_badge_read_only_when_a_reminder_is_due(self):
+        self.assertEqual(self.remind_run("2026-11-16T07:00", "up")[1], 0)
+
     def test_reminder_spans_midnight(self):
         days = {TODAY: BASE_TODAY, TOMORROW: BASE_TOMORROW}
         self.run_bot("2026-11-16T20:00", days)

@@ -4,7 +4,7 @@ Checks the DTEK Kyiv-oblast schedule for queue 3.1 every 10 minutes and sends to
 
 - **Schedule**: one message per day: a new day (🆕 tomorrow), a change (✏️, with "· було …" next to each changed outage), possible outages only (🟡). A photo (the DTEK table) goes with the first message.
 - **Morning digest** ☀️ "Графік на сьогодні" at the first run after `DIGEST_HOUR` (default 07:00), unless a message with the same schedule went out in the last 3 hours.
-- **Reminder** before each outage, including ones that run past midnight: code kept, off here (`REMIND_MIN: "0"` in the workflow), since fossibot-alerts on the NAS sends one with the battery verdict.
+- **Reminder** before each outage, including ones that run past midnight: a fallback here. fossibot-alerts on the NAS sends one with the battery verdict 45 min before; this bot sends its own only when the NAS is silent (its healthchecks.io badge is `down` or can't be read). Needs the secret `NAS_BADGE_URL`: the JSON badge link of the NAS check. Without it the reminder is off.
 - Messages between 23:00 and 07:00 arrive **silently** (no sound).
 - **Alert if the data source breaks** (no updates for 3+ hours, DTEK's site blocks the parser, or the data has no schedule for the queue) and a follow-up when it recovers. Silence never means "no changes" while the data is broken.
 - **Calendar** `outage.ics`: outages appear as events in iPhone/Mac Calendar, with an alarm 30 minutes before. History is kept for 2 weeks.
@@ -28,6 +28,7 @@ Data: [outage-data-ua](https://github.com/Baskerville42/outage-data-ua), a mirro
 |---|---|---|
 | `GROUP` | `GPV3.1` | Queue |
 | `REMIND_MIN` | `60` | How many minutes before an outage to send the reminder (`0` = off) |
+| `NAS_BADGE_URL` | empty | healthchecks.io JSON badge of the NAS check: the reminder goes out only when it's `down` (empty = always) |
 | `QUIET` | `23-7` | Hours when messages arrive without sound (empty = always with sound) |
 
 ## Legend
