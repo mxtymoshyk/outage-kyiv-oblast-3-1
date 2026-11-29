@@ -31,6 +31,7 @@ jobs:
           GROUP: GPV3.1
           REGION: kyiv-region
           FORCE: ${{ inputs.force }}
+          REMIND_MIN: "0"    # the pre-warning comes from fossibot-alerts on the NAS (it knows the battery)
         run: python3 notify.py
       - name: Save state
         if: always()
