@@ -142,6 +142,27 @@ class BotTest(unittest.TestCase):
         self.assertTrue(msgs[0].startswith("✏️ <b>Змінився графік на сьогодні, вт 17.11</b>"))
         self.assertEqual(self.run_bot("2026-11-17T07:22", {TOMORROW: BASE_TOMORROW | {"16": "yes"}}), [])
 
+    def test_digest_skipped_after_a_change_at_0537(self):
+        # real case, 29.11: change at 05:37, the 07:07 digest repeated it word for word
+        changed = BASE_TOMORROW | {"18": "yes"}
+        self.run_bot("2026-11-16T22:07", {TODAY: BASE_TODAY, TOMORROW: BASE_TOMORROW})
+        self.assertEqual(len(self.run_bot("2026-11-17T05:37", {TOMORROW: changed})), 1)
+        self.assertEqual(self.run_bot("2026-11-17T07:07", {TOMORROW: changed}), [])
+        self.assertEqual(self.run_bot("2026-11-17T09:07", {TOMORROW: changed}), [])
+        self.assertEqual(self.state()["digest"], "2026-11-17")
+
+    def test_digest_not_skipped_after_a_change_at_night(self):
+        changed = BASE_TOMORROW | {"18": "yes"}
+        self.run_bot("2026-11-16T22:07", {TODAY: BASE_TODAY, TOMORROW: BASE_TOMORROW})
+        self.assertEqual(len(self.run_bot("2026-11-17T00:37", {TOMORROW: changed})), 1)
+        msg, = self.run_bot("2026-11-17T07:07", {TOMORROW: changed})
+        self.assertTrue(msg.startswith("☀️"))
+
+    def test_remind_min_zero_sends_no_reminder(self):
+        with mock.patch.object(notify, "REMIND_MIN", 0):
+            self.run_bot("2026-11-16T07:00", {TODAY: BASE_TODAY})
+            self.assertEqual(self.run_bot("2026-11-16T08:40", {TODAY: BASE_TODAY}), [])
+
     def test_change_explains_in_outcome_words(self):
         self.run_bot("2026-11-16T06:00", {TODAY: BASE_TODAY})
         changed = day(off=range(9, 16))  # 08:00–15:00 ... ends at 15:00

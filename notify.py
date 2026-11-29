@@ -42,6 +42,7 @@ ICS_FILE = os.environ.get("ICS_FILE", "outage.ics")
 REMIND_MIN = int(os.environ.get("REMIND_MIN", "60") or 0)
 QUIET = os.environ.get("QUIET", "23-7")
 DIGEST_HOUR = int(os.environ.get("DIGEST_HOUR", "7"))  # morning "Графік на сьогодні" (first run after it)
+TOLD_H = 3               # a schedule message this recent makes the morning digest a repeat
 STALE_MIN = int(os.environ.get("STALE_MIN", "180"))   # source older than this = broken
 ALERT_AFTER_MIN = 60                                   # problem must persist this long
 ICS_KEEP_DAYS = 14
@@ -148,6 +149,13 @@ def prev_states(entry):
     for a, b in entry.get("off", []):
         out[a:b] = ["off"] * (b - a)
     return out
+
+
+def told_recently(entry, states, now):
+    """Did a message about this day with exactly this schedule go out in the last TOLD_H hours?"""
+    if not entry or not entry.get("told") or entry.get("hash") != schedule_hash(states):
+        return False
+    return now - dt.datetime.fromisoformat(entry["told"]) <= dt.timedelta(hours=TOLD_H)
 
 
 def schedule_hash(states):
@@ -742,11 +750,15 @@ def main():
                 plan.append((d, kind))
             if force and not plan:
                 plan = [(d, "show") for d in sorted(days)]
-        # morning digest: "Графік на сьогодні", unless today's news already went out this run
+        # morning digest: "Графік на сьогодні", unless today's news already went out this run or
+        # in the last hours with the very same schedule (DTEK edits at 05:37, digest at 07:07)
         digest_due = (DIGEST_HOUR <= now.hour < 12 and state.get("digest") != today.isoformat()
                       and today in days)
         if digest_due and all(d != today for d, _ in plan):
-            plan.insert(0, (today, "digest"))
+            if told_recently(sent.get(today.isoformat()), days[today], now):
+                state["digest"] = today.isoformat()
+            else:
+                plan.insert(0, (today, "digest"))
 
         stamp = (src.get("fact") or {}).get("update", "—")
         photo = picture(ref, days, today, stamp, direct) if plan else None
@@ -764,7 +776,10 @@ def main():
         for d in changed:
             if d in delivered or d not in meaningful:
                 sent[d.isoformat()] = {"hash": schedule_hash(days[d]), "off": off_list(days[d]),
-                                       "s": encode_states(days[d])}
+                                       "s": encode_states(days[d]),
+                                       **({"told": now.isoformat(timespec="minutes")} if d in delivered
+                                          else {k: v for k, v in sent.get(d.isoformat(), {}).items()
+                                                if k == "told"})}
 
         # 2) reminders
         if REMIND_MIN:
