@@ -36,6 +36,14 @@ jobs:
           NAS_BADGE_URL: ${{ secrets.NAS_BADGE_URL }}
           REMIND_MIN: ${{ secrets.NAS_BADGE_URL != '' && '45' || '0' }}
         run: python3 notify.py
+      - name: NAS badge
+        # Shows what the fallback reminder would see (status only, not the link). Never fails the run.
+        if: always()
+        env:
+          NAS_BADGE_URL: ${{ secrets.NAS_BADGE_URL }}
+        run: |
+          [ -n "$NAS_BADGE_URL" ] || exit 0
+          curl -fsS -m 10 --retry 2 "$NAS_BADGE_URL" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("NAS badge:", d["status"], "checks:", d["total"])' || echo "::warning::NAS badge not readable"
       - name: Save state
         if: always()
         run: |
