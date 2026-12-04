@@ -41,8 +41,6 @@
   "2026-12-03": "ooooooooxxxxxxxxxxxxxooooooooxxxxxxxxxxxxooooooo",
   "2026-12-04": "oxxxxxxxxoooooooooooxxxxxxxxxxxoooooooooooooxxxx"
  },
- "health": {
-  "since": "2026-12-04T19:52+02:00"
- },
+ "health": {},
  "digest": "2026-12-04"
 }
