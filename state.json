@@ -1,7 +1,7 @@
 {
  "days": {
   "2026-12-07": {
-   "hash": "0bc1724cb67c",
+   "hash": "e69f3aae7a15",
    "off": [
     [
      4,
@@ -9,15 +9,15 @@
     ],
     [
      22,
-     34
+     35
     ],
     [
-     44,
+     42,
      48
     ]
    ],
-   "s": "ooooxxooooooooooooooooxxxxxxxxxxxxooooooooooxxxx",
-   "told": "2026-12-07T08:37+02:00"
+   "s": "ooooxxooooooooooooooooxxxxxxxxxxxxxoooooooxxxxxx",
+   "told": "2026-12-07T14:07+02:00"
   }
  },
  "reminded": [
@@ -39,7 +39,7 @@
   "2026-12-04": "oxxxxxxxxoooooooooooxxxxxxxxxxxoooooooooooooxxxx",
   "2026-12-05": "xxoooooooooooooooxxxxxxxoooooooooooooooxxxxxxooo",
   "2026-12-06": "oooooooooooooooooooooooooooooooxxxxxxxxxoooooooo",
-  "2026-12-07": "ooooxxooooooooooooooooxxxxxxxxxxxxooooooooooxxxx"
+  "2026-12-07": "ooooxxooooooooooooooooxxxxxxxxxxxxxoooooooxxxxxx"
  },
  "health": {},
  "digest": "2026-12-07"
