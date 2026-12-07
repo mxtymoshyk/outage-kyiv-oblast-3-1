@@ -1,24 +1,5 @@
 {
  "days": {
-  "2026-12-07": {
-   "hash": "e69f3aae7a15",
-   "off": [
-    [
-     4,
-     6
-    ],
-    [
-     22,
-     35
-    ],
-    [
-     42,
-     48
-    ]
-   ],
-   "s": "ooooxxooooooooooooooooxxxxxxxxxxxxxoooooooxxxxxx",
-   "told": "2026-12-07T14:07+02:00"
-  },
   "2026-12-08": {
    "hash": "7614676b246e",
    "off": [
@@ -39,13 +20,8 @@
    "told": "2026-12-07T22:22+02:00"
   }
  },
- "reminded": [
-  "2026-12-07@02:00",
-  "2026-12-07@11:00",
-  "2026-12-07@21:00"
- ],
+ "reminded": [],
  "cal": {
-  "2026-11-23": "ooooooooooooooooooooooxxxxxxxxxxxxxxoooooooooxxx",
   "2026-11-24": "xxooooooooooooooxxxxxxxxxxxoooooooooooooxxxxxxxx",
   "2026-11-25": "ooooooooooooooooxxxxxxxxxooooooooooxxxxxxooooooo",
   "2026-11-26": "ooooooooooooxxxxxoooooooooooxxxxxxxooooooooooooo",
