@@ -60,6 +60,8 @@
   "2026-12-08": "xxxooooooooooooxxxxxxxxxxxxxooooooooxxxxxxxxxxxo",
   "2026-12-09": "xoooooooooooxxxxxxxxxxxoooooooooxxxxxxxxxxoooooo"
  },
- "health": {},
+ "health": {
+  "since": "2026-12-08T23:37+02:00"
+ },
  "digest": "2026-12-08"
 }
