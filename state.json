@@ -20,7 +20,9 @@
    "told": "2026-12-08T10:07+02:00"
   }
  },
- "reminded": [],
+ "reminded": [
+  "2026-12-08@18:00"
+ ],
  "cal": {
   "2026-11-24": "xxooooooooooooooxxxxxxxxxxxoooooooooooooxxxxxxxx",
   "2026-11-25": "ooooooooooooooooxxxxxxxxxooooooooooxxxxxxooooooo",
