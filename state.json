@@ -14,6 +14,21 @@
    ],
    "s": "ooooooooooooooxxxxxxxoooooooooxxxxxxxxxxxxxxxxxx",
    "told": "2026-12-16T21:52+02:00"
+  },
+  "2026-12-17": {
+   "hash": "9ad890583722",
+   "off": [
+    [
+     7,
+     16
+    ],
+    [
+     27,
+     42
+    ]
+   ],
+   "s": "oooooooxxxxxxxxxoooooooooooxxxxxxxxxxxxxxxoooooo",
+   "told": "2026-12-16T22:07+02:00"
   }
  },
  "reminded": [
@@ -35,7 +50,8 @@
   "2026-12-13": "xxxooooooxxxxxxxxooooooooooooooooxxxxxxxoooooooo",
   "2026-12-14": "ooooxxxxxxxxooooooooooooooxxxxxxxxxxxxooooooooxx",
   "2026-12-15": "xxxxxxxxooooooooooooxxxxxxooooxxoooooxxxxxxxxxxx",
-  "2026-12-16": "ooooooooooooooxxxxxxxoooooooooxxxxxxxxxxxxxxxxxx"
+  "2026-12-16": "ooooooooooooooxxxxxxxoooooooooxxxxxxxxxxxxxxxxxx",
+  "2026-12-17": "oooooooxxxxxxxxxoooooooooooxxxxxxxxxxxxxxxoooooo"
  },
  "health": {},
  "digest": "2026-12-16"
