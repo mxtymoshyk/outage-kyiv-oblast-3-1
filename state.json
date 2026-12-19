@@ -1,7 +1,7 @@
 {
  "days": {
   "2026-12-19": {
-   "hash": "7ffeb838f1a4",
+   "hash": "6cb4d204843f",
    "off": [
     [
      20,
@@ -10,14 +10,25 @@
     [
      37,
      40
-    ],
-    [
-     45,
-     48
     ]
    ],
-   "s": "ooooooooooooooooooooxxxxoooooooooooooxxxoooooxxx",
-   "told": "2026-12-19T19:37+02:00"
+   "s": "ooooooooooooooooooooxxxxoooooooooooooxxxoooooooo",
+   "told": "2026-12-19T19:52+02:00"
+  },
+  "2026-12-20": {
+   "hash": "5d975dcd2af3",
+   "off": [
+    [
+     10,
+     18
+    ],
+    [
+     33,
+     39
+    ]
+   ],
+   "s": "ooooooooooxxxxxxxxoooooooooooooooxxxxxxooooooooo",
+   "told": "2026-12-19T19:52+02:00"
   }
  },
  "reminded": [
@@ -39,7 +50,8 @@
   "2026-12-16": "ooooooooooooooxxxxxxxoooooooooxxxxxxxxxxxxxxxxxx",
   "2026-12-17": "oooooooxxxxxxxxxooooooooooxxxxxxxxxxxxxxxoooooox",
   "2026-12-18": "xxxxxxxxoooooooooooooxxxxxxxxxxxxxooooooooooxxxo",
-  "2026-12-19": "ooooooooooooooooooooxxxxoooooooooooooxxxoooooxxx"
+  "2026-12-19": "ooooooooooooooooooooxxxxoooooooooooooxxxoooooooo",
+  "2026-12-20": "ooooooooooxxxxxxxxoooooooooooooooxxxxxxooooooooo"
  },
  "health": {},
  "digest": "2026-12-19"
