@@ -11,13 +11,13 @@ Messages between QUIET hours are silent. Also writes outage.ics. Stdlib only
 
 Data: github.com/Baskerville42/outage-data-ua. JSON and pictures are read from one
 commit, so the picture always matches the text. If the mirror is broken, the bot reads
-DTEK's site itself with a headless browser (Playwright, installed only then).
+DTEK's site itself with a headless browser (Playwright + the runner's Chrome).
 
 Env:
   TG_TOKEN, TG_CHAT_ID  bot token / comma-separated chat ids (empty = dry run)
   GROUP        default GPV3.1          REGION      default kyiv-region
   REMIND_MIN   default 60 (0 = off)    QUIET       default "23-7" (empty = never)
-  NAS_BADGE_URL  healthchecks.io JSON badge of the NAS: the reminder goes out only when it's "down"
+  MONITOR_BADGE_URL  healthchecks.io JSON badge of another notifier: the reminder goes out only when it's "down"
   STALE_MIN    default 180             STATE_FILE  default state.json
   ICS_FILE     default outage.ics
   tests: SOURCE_FILE (local JSON), TEST_NOW (ISO datetime), NO_IMAGE, FORCE
@@ -41,9 +41,9 @@ REGION = os.environ.get("REGION", "kyiv-region")
 STATE_FILE = os.environ.get("STATE_FILE", "state.json")
 ICS_FILE = os.environ.get("ICS_FILE", "outage.ics")
 REMIND_MIN = int(os.environ.get("REMIND_MIN", "60") or 0)
-NAS_BADGE_URL = os.environ.get("NAS_BADGE_URL", "").strip()   # healthchecks.io badge (JSON) of the NAS check
-NAS_SENDS_MIN = 25       # fossibot-alerts warns 45 min before. Later than this, with the badge not "down"
-                         # (its grace can hide a NAS that has been off for some minutes), it has sent it
+MONITOR_BADGE_URL = os.environ.get("MONITOR_BADGE_URL", "").strip()   # healthchecks.io badge (JSON) of another notifier
+MONITOR_SENDS_MIN = 25       # the other notifier warns 45 min before. Later than this, with the badge not "down"
+                         # (its grace can hide one that has been off for some minutes), it has sent it
 QUIET = os.environ.get("QUIET", "23-7")
 DIGEST_HOUR = int(os.environ.get("DIGEST_HOUR", "7"))  # morning "Графік на сьогодні" (first run after it)
 TOLD_H = 3               # a schedule message this recent makes the morning digest a repeat
@@ -248,22 +248,32 @@ def import_playwright():
     import importlib, site
     sys.path.append(site.getusersitepackages())
     importlib.invalidate_caches()
-    subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"],
-                   check=True, timeout=300)
     from playwright.sync_api import sync_playwright
     return sync_playwright
+
+
+def launch_browser(p):
+    """Google Chrome is already on GitHub's runners: nothing to download. Playwright's own
+    Chromium (~350 MB) is installed only if that Chrome is missing or doesn't start."""
+    try:
+        return p.chromium.launch(channel="chrome", headless=True)
+    except Exception as e:
+        print(f"::notice::runner's Chrome not usable ({type(e).__name__}), installing Chromium")
+    subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"],
+                   check=True, timeout=300)
+    return p.chromium.launch(headless=True)
 
 
 def scrape_dtek():
     """Read the schedule straight from DTEK's site with a real headless browser
     (the site's anti-bot check needs JS + cookies), same way the mirror does it.
-    Only used in CI and only while the mirror is broken: it takes 1–2 min to set up."""
+    Only used in CI and only while the mirror is broken: it takes up to a minute."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return None
     try:
         sync_playwright = import_playwright()
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = launch_browser(p)
             ctx = browser.new_context(
                 user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                             "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"),
@@ -411,15 +421,15 @@ def key_minutes(key):
     return (d - dt.date(2000, 1, 1)).days * 1440 + int(t[:2]) * 60 + int(t[3:])
 
 
-def nas_silent():
-    """True if the reminder is ours: no badge configured, the NAS check is "down", or it can't be read
+def monitor_silent():
+    """True if the reminder is ours: no badge configured, that notifier is "down", or it can't be read
     (two warnings are better than none)."""
-    if not NAS_BADGE_URL:
+    if not MONITOR_BADGE_URL:
         return True
     try:
-        return json.loads(http_get(NAS_BADGE_URL))["status"] == "down"
+        return json.loads(http_get(MONITOR_BADGE_URL))["status"] == "down"
     except Exception as e:
-        print(f"::warning::NAS badge not read ({type(e).__name__}), reminding anyway")
+        print(f"::warning::Monitor badge not read ({type(e).__name__}), reminding anyway")
         return True
 
 
@@ -606,14 +616,14 @@ def send(text, now, photo=None):
             if body.get("ok") and not file_id:
                 file_id = body["result"]["photo"][-1]["file_id"]   # upload once, reuse for others
             if not body.get("ok"):
-                print(f"::warning::photo to …{cid[-3:]} failed, sending text: {body.get('description')}")
+                print(f"::warning::photo to one chat failed, sending text: {body.get('description')}")
         if not body.get("ok"):
             body = tg("sendMessage", {**common, "chat_id": cid, "text": text,
                                       "disable_web_page_preview": "true"})
         if body.get("ok"):
             ok += 1
-        else:  # repo is public: never log full chat ids
-            print(f"::warning::Chat …{cid[-3:]} not delivered: {body.get('description')}")
+        else:  # repo is public: never log chat ids
+            print(f"::warning::One chat not delivered: {body.get('description')}")
     return ok > 0
 
 
@@ -800,15 +810,15 @@ def main():
         # 2) reminders
         if REMIND_MIN:
             due = reminders_due(days.get(today, ["on"] * 48), days.get(tomorrow), now, reminded)
-            silent = not due or nas_silent()
+            silent = not due or monitor_silent()
             for key, text in due:
                 if not silent:
                     lead = key_minutes(key) - key_minutes(f"{today.isoformat()}@{now:%H:%M}")
-                    if lead <= NAS_SENDS_MIN:
-                        reminded.add(key)      # the NAS has sent it: no second one if it goes off later
+                    if lead <= MONITOR_SENDS_MIN:
+                        reminded.add(key)      # already sent there: no second one if it goes off later
                     continue
-                if NAS_BADGE_URL:
-                    text += "\n🖥 NAS не відповідає, тому запас батареї невідомий"
+                if MONITOR_BADGE_URL:
+                    text += "\n🖥 Монітор не відповідає, тому запас батареї невідомий"
                 if send(text, now):
                     reminded.add(key)
                 else:
