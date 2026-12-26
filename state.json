@@ -1,0 +1,61 @@
+{
+ "days": {
+  "2026-12-26": {
+   "hash": "e66288c2d681",
+   "off": [
+    [
+     0,
+     3
+    ],
+    [
+     16,
+     25
+    ],
+    [
+     34,
+     44
+    ]
+   ],
+   "s": "xxxoooooooooooooxxxxxxxxxoooooooooxxxxxxxxxxoooo",
+   "told": "2026-12-26T18:07+02:00"
+  },
+  "2026-12-27": {
+   "hash": "2884ea54ff51",
+   "off": [
+    [
+     10,
+     19
+    ],
+    [
+     30,
+     40
+    ]
+   ],
+   "s": "ooooooooooxxxxxxxxxoooooooooooxxxxxxxxxxoooooooo",
+   "told": "2026-12-26T22:22+02:00"
+  }
+ },
+ "reminded": [
+  "2026-12-26@08:00"
+ ],
+ "cal": {
+  "2026-12-12": "xxxoooooooooooooxxxxxxxxxxxxxooooooooxxxxxxxxxxx",
+  "2026-12-13": "xxxooooooxxxxxxxxooooooooooooooooxxxxxxxoooooooo",
+  "2026-12-14": "ooooxxxxxxxxooooooooooooooxxxxxxxxxxxxooooooooxx",
+  "2026-12-15": "xxxxxxxxooooooooooooxxxxxxooooxxoooooxxxxxxxxxxx",
+  "2026-12-16": "ooooooooooooooxxxxxxxoooooooooxxxxxxxxxxxxxxxxxx",
+  "2026-12-17": "oooooooxxxxxxxxxooooooooooxxxxxxxxxxxxxxxoooooox",
+  "2026-12-18": "xxxxxxxxoooooooooooooxxxxxxxxxxxxxooooooooooxxxo",
+  "2026-12-19": "ooooooooooooooooooooxxxxoooooooooooooxxxoooooooo",
+  "2026-12-20": "ooooooooooooooxxxooooooooooooooooxxxxxxooooooooo",
+  "2026-12-21": "oooooooooooooooooooooooooxxxxxxxxxooooooooooooxx",
+  "2026-12-22": "xxxxooooooooooooooooooooooooooooooooooooooooxxxx",
+  "2026-12-23": "ooooooooooooxxxxxxxxxxxoooooooooooooxxxxxxxxxxxx",
+  "2026-12-24": "oooooooxxxxxxxxoooooooooooooxxxxxxxxxxxxxxoooooo",
+  "2026-12-25": "oxxxxxxxxooooooooooooxxxxxxxxxxxoooooooooooxxxxx",
+  "2026-12-26": "xxxoooooooooooooxxxxxxxxxoooooooooxxxxxxxxxxoooo",
+  "2026-12-27": "ooooooooooxxxxxxxxxoooooooooooxxxxxxxxxxoooooooo"
+ },
+ "health": {},
+ "digest": "2026-12-26"
+}
