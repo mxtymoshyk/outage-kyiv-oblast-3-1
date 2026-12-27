@@ -5,6 +5,25 @@
    "off": [],
    "s": "oooooooooooooooooooooooooooooooooooooooooooooooo",
    "told": "2026-12-27T16:37+02:00"
+  },
+  "2026-12-28": {
+   "hash": "32072cca67f9",
+   "off": [
+    [
+     4,
+     12
+    ],
+    [
+     26,
+     39
+    ],
+    [
+     47,
+     48
+    ]
+   ],
+   "s": "ooooxxxxxxxxooooooooooooooxxxxxxxxxxxxxoooooooox",
+   "told": "2026-12-27T20:22+02:00"
   }
  },
  "reminded": [
@@ -25,7 +44,8 @@
   "2026-12-24": "oooooooxxxxxxxxoooooooooooooxxxxxxxxxxxxxxoooooo",
   "2026-12-25": "oxxxxxxxxooooooooooooxxxxxxxxxxxoooooooooooxxxxx",
   "2026-12-26": "xxxoooooooooooooxxxxxxxxxoooooooooxxxxxxxxxxoooo",
-  "2026-12-27": "oooooooooooooooooooooooooooooooooooooooooooooooo"
+  "2026-12-27": "oooooooooooooooooooooooooooooooooooooooooooooooo",
+  "2026-12-28": "ooooxxxxxxxxooooooooooooooxxxxxxxxxxxxxoooooooox"
  },
  "health": {},
  "digest": "2026-12-27"
