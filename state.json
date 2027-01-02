@@ -1,7 +1,7 @@
 {
  "days": {
   "2027-01-02": {
-   "hash": "72aec80f8d3f",
+   "hash": "9cda73dcaf0c",
    "off": [
     [
      0,
@@ -13,15 +13,11 @@
     ],
     [
      36,
-     37
-    ],
-    [
-     38,
-     48
+     46
     ]
    ],
-   "s": "xxxxxxoooooooooooxxxxxxxooooooooooooxoxxxxxxxxxx",
-   "told": "2027-01-02T10:37+02:00"
+   "s": "xxxxxxoooooooooooxxxxxxxooooooooooooxxxxxxxxxxoo",
+   "told": "2027-01-02T10:52+02:00"
   }
  },
  "reminded": [
@@ -42,7 +38,7 @@
   "2026-12-30": "xxxxxxxooooooxxxxxxxxxxxxxooooooxxxxxxxxxxxxxxxx",
   "2026-12-31": "xooooooxxxxxxxxxxxxxxxooooxxxxxxxxxxxxxxxooooooo",
   "2027-01-01": "ooxxxxxxoooooooooooooooxxxxxxxxxxxxxooooooooxxxx",
-  "2027-01-02": "xxxxxxoooooooooooxxxxxxxooooooooooooxoxxxxxxxxxx"
+  "2027-01-02": "xxxxxxoooooooooooxxxxxxxooooooooooooxxxxxxxxxxoo"
  },
  "health": {},
  "digest": "2027-01-02"
